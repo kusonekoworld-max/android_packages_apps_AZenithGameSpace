@@ -242,6 +242,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         private const val AI_PROP = "persist.sys.azenithConfIntg.AIenabled"
         private const val LITE_PROP = "persist.sys.azenithConfIntg.litemode"
         private const val BYPASS_PROP = "persist.sys.azenithConfIntg.bypasschg"
+        private const val THERMAL_PROP = "persist.sys.azenithConfIntg.disablethermal"
         private const val PREF_QUICK_APPS = "gamespace_sidepanel_quick_apps"
         const val PREF_SIDEPANEL_ENABLED = "gamespace_sidepanel_enabled"
 
@@ -522,6 +523,9 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         }
         panelState.onToggleAutoModeRequest = { enableAuto ->
             applyAutoModeToggle(enableAuto)
+        }
+        panelState.onToggleThermalRequest = { relax ->
+            applyThermalToggle(relax)
         }
         panelState.onToggleRecord = { onMonitorTap() }
         panelState.onSelectProfileRequest = { profileCode ->
@@ -2081,6 +2085,16 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
         }
     }
 
+    private fun applyThermalToggle(relax: Boolean) {
+        serviceScope.launch(Dispatchers.IO) {
+            val value = if (relax) "1" else "0"
+            // The daemon owns the prop and re-applies the profile right away.
+            val ok = runCatching { zx.azenith.ui.util.AZenithControl.setConfig("disablethermal", value) }
+                .getOrDefault(false)
+            if (!ok) PropertyUtils.set(THERMAL_PROP, value)
+        }
+    }
+
     private fun applyDaemonProfile(profileCode: String) {
         serviceScope.launch(Dispatchers.IO) {
             if (checkRootGranted()) {
@@ -2168,6 +2182,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                     }
                     val liteEnabled = PropertyUtils.get(LITE_PROP, "0") == "1"
                     val bypassActive = PropertyUtils.get(BYPASS_PROP, "0") == "1"
+                    val thermalOff = PropertyUtils.get(THERMAL_PROP, "0") == "1"
 
                     // FPS Recorder status (daemon-owned state file, for the overlay).
                     val recordStateText = telemetryCollector.readFileTextDirectOrSu(DAEMON_RECORD_STATE_PATH, rootGranted)?.trim()
@@ -2274,6 +2289,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
                         panelState.isAutoMode = resolvedAuto
                         panelState.isLiteMode = liteEnabled
                         panelState.isBypassChargingActive = bypassActive
+                        panelState.isThermalOff = thermalOff
                         panelState.currentProfileCode = normalizedCode
                         panelState.activeProfile = mappedActiveProfile
                         panelState.profileDurationText = durationFormatted

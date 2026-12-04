@@ -185,6 +185,7 @@ class ZXSidePanelStateHolder {
     var isAutoMode by mutableStateOf(true)
     var currentProfileCode by mutableStateOf("1")
     var isLiteMode by mutableStateOf(false)
+    var isThermalOff by mutableStateOf(false)
     var activeProfile by mutableStateOf("performance")
     var profileSessionStartMs by mutableLongStateOf(System.currentTimeMillis())
     var profileDurationText by mutableStateOf("00:00:00")
@@ -321,6 +322,7 @@ class ZXSidePanelStateHolder {
     var onLaunchAppRequest: ((String) -> Unit)? = null
     var onSelectProfileRequest: ((String) -> Unit)? = null
     var onToggleAutoModeRequest: ((Boolean) -> Unit)? = null
+    var onToggleThermalRequest: ((Boolean) -> Unit)? = null
     var onBrightnessChangedRequest: ((Int) -> Unit)? = null
     var onBrightnessCommittedRequest: ((Int) -> Unit)? = null
     var onVolumeChangedRequest: ((Int, Boolean) -> Unit)? = null
@@ -940,6 +942,17 @@ class ZXSidePanelStateHolder {
         widgetSpans.clear()
         saveWidgetLayoutPreferences()
         showToast("Restored default widget order", "restart_alt")
+    }
+
+    fun toggleThermal() {
+        val next = !isThermalOff
+        isThermalOff = next
+        onToggleThermalRequest?.invoke(next)
+        if (next) {
+            showToast("Thermal limits relaxed while in Performance", "thermostat")
+        } else {
+            showToast("Thermal limits back to default", "thermostat")
+        }
     }
 
     fun toggleAutoMode() {

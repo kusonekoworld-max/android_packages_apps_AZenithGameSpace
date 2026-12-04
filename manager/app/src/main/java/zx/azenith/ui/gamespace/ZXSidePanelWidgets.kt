@@ -1396,6 +1396,45 @@ private fun ProfileSegmentedWidget(
                 }
             }
 
+            // Thermal throttle switch: relaxes thermal limits while Performance is active
+            val thermalChipContainer by animateColorAsState(
+                targetValue = if (state.isThermalOff) scheme.errorContainer else scheme.surfaceContainerHigh,
+                animationSpec = tween(durationMillis = 220),
+                label = "ThermalChipContainer"
+            )
+            val thermalChipContent by animateColorAsState(
+                targetValue = if (state.isThermalOff) scheme.onErrorContainer else scheme.onSurfaceVariant,
+                animationSpec = tween(durationMillis = 220),
+                label = "ThermalChipContent"
+            )
+            Surface(
+                shape = CircleShape,
+                color = thermalChipContainer,
+                contentColor = thermalChipContent,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable { state.toggleThermal() }
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = ZXSidePanelIcons.get("thermostat"),
+                        contentDescription = null,
+                        tint = thermalChipContent,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        text = if (state.isThermalOff) "Thermal limits relaxed" else "Thermal limits default",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = thermalChipContent,
+                        maxLines = 1
+                    )
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
