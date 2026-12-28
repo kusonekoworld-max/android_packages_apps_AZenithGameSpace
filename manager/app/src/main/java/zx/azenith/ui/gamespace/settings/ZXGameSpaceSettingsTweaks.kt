@@ -1018,7 +1018,7 @@ private fun BypassChargingSubPane(
     fun refreshNodes() {
         isLoadingNodes = true
         scope.launch(Dispatchers.IO) {
-            val output = Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-service -bpl").exec().out
+            val output = Shell.cmd("/vendor/bin/hw/vendor.azenith-service -bpl").exec().out
             val parsedList = output
                 .map { it.replace("\\u001B\\[[;\\d]*m".toRegex(), "") }
                 .filter { it.contains("FOUND") && !it.contains("NOT FOUND") }
@@ -1117,7 +1117,7 @@ private fun BypassChargingSubPane(
                 }
             }
 
-            val binaryPath = "/data/adb/modules/AZenith/system/bin/sys.azenith-service"
+            val binaryPath = "/vendor/bin/hw/vendor.azenith-service"
             Shell.cmd("$binaryPath -cbc 2>&1").to(callbackList).submit {
                 isRunningDiagnostic = false
                 refreshNodes()
@@ -1294,9 +1294,6 @@ private fun BypassChargingSubPane(
                         bypassState = isChecked
                         val strVal = if (isChecked) "1" else "0"
                         PropertyUtils.set("persist.sys.azenithConfIntg.bypasschg", strVal)
-                        scope.launch(Dispatchers.IO) {
-                            RootUtils.writeRootFile("/data/adb/.config/AZenith/bypasschgconfig/bypasschg", "$strVal\n")
-                        }
                     },
                     shape = masterSwitchShape
                 )
@@ -1314,7 +1311,7 @@ private fun BypassChargingSubPane(
                             val roundVal = finalVal.roundToInt()
                             PropertyUtils.set("persist.sys.azenithConfIntg.bypasschgthreshold", roundVal.toString())
                             scope.launch(Dispatchers.IO) {
-                                RootUtils.writeRootFile("/data/adb/.config/AZenith/bypasschgconfig/bypasschgthreshold", "$roundVal\n")
+                                PropertyUtils.set("persist.sys.azenithConfIntg.bypasschgthreshold", roundVal.toString())
                             }
                         },
                         shape = blockBottomShape
@@ -1363,7 +1360,7 @@ private fun BypassChargingSubPane(
                         onClick = {
                             isTestingActiveNode = true
                             activeNodeTestFeedback = "Testing cutoff on $bypassPath for 10s..."
-                            Shell.cmd("/data/adb/modules/AZenith/system/bin/sys.azenith-service -tb $bypassPath 2>&1").submit { res ->
+                            Shell.cmd("/vendor/bin/hw/vendor.azenith-service -tb $bypassPath 2>&1").submit { res ->
                                 isTestingActiveNode = false
                                 val success = res.out.any { it.contains("[SUCCESS]") }
                                 activeNodeTestFeedback = if (success) {
@@ -1467,7 +1464,7 @@ private fun BypassChargingSubPane(
                 bypassPath = nodeName
                 PropertyUtils.set("persist.sys.azenithConfIntg.bypasspath", nodeName)
                 scope.launch(Dispatchers.IO) {
-                    RootUtils.writeRootFile("/data/adb/.config/AZenith/bypasschgconfig/bypasspath", "$nodeName\n")
+                    PropertyUtils.set("persist.sys.azenithConfIntg.bypasspath", nodeName)
                 }
             },
             optionLabel = { it.first },
@@ -1499,9 +1496,6 @@ private fun BypassChargingSubPane(
             val applyNodeAction = {
                 bypassPath = node
                 PropertyUtils.set("persist.sys.azenithConfIntg.bypasspath", node)
-                scope.launch(Dispatchers.IO) {
-                    RootUtils.writeRootFile("/data/adb/.config/AZenith/bypasschgconfig/bypasspath", "$node\n")
-                }
                 foundWorkingNode = null
             }
             CompositionLocalProvider(LocalGamepadFocusEnabled provides true) {

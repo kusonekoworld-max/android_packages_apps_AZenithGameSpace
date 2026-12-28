@@ -22,3 +22,9 @@
 
 -keep class org.lsposed.hiddenapibypass.** { *; }
 -keep class zx.azenith.ui.gamespace.ZXFloatingAppRootService { *; }
+
+# The Rust core is reached over JNI by name; keep the bridge and its natives.
+-keep class zx.azenith.core.CoreBridge { *; }
+-keepclasseswithmembernames class zx.azenith.core.CoreBridge {
+    native <methods>;
+}

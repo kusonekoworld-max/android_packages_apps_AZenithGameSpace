@@ -513,28 +513,9 @@ fun MainScreen(fromTileType: String? = null) {
         }
     }
     
-    val installingDialog = rememberInstallingDialog()
-    val updateDialog = rememberConfirmDialog(
-        onConfirm = {
-            coroutineScope.launch {
-                installingDialog.withInstalling {
-                    val result = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                        Shell.cmd(
-                            "cp /data/adb/modules/AZenith/AZenith.apk /data/local/tmp/AZenith_tmp.apk",
-                            "sleep 5 && pm install -r /data/local/tmp/AZenith_tmp.apk",
-                            "rm -f /data/local/tmp/AZenith_tmp.apk"
-                        ).exec()
-                    }
-                    if (result.isSuccess) {
-                        Toast.makeText(context, context.getString(R.string.toast_update_success), Toast.LENGTH_SHORT).show()
-                    } else {
-                        val errorLog = result.out.joinToString("\n").ifEmpty { context.getString(R.string.status_unknown) }
-                        Toast.makeText(context, context.getString(R.string.toast_install_fail, errorLog), Toast.LENGTH_LONG).show()
-                    }
-                }
-            }
-        }
-    )
+    // The ROM-integrated build has no module APK to self-update from: the app
+    // ships with the ROM, so the update dialog is gone (see REPLACE_NOTES).
+    val updateDialog = rememberConfirmDialog(onConfirm = null)
 
     val rebootDialog = rememberConfirmDialog(
         onConfirm = {
@@ -553,7 +534,9 @@ fun MainScreen(fromTileType: String? = null) {
                 context.packageManager.getPackageInfo(context.packageName, 0).versionCode
             }
 
-            if (appVC < moduleVC && RootUtils.isUpdateApkAvailable()) {
+            // The ROM-integrated build has no module APK to self-update from:
+            // the app ships with the ROM, so the update prompt is gone.
+            if (RootUtils.isUpdateApkAvailable()) {
                 updateDialog.showConfirm(
                     title = context.getString(R.string.dialog_update_available_title),
                     content = context.getString(R.string.dialog_update_available_content, appVC, moduleVC),
@@ -594,7 +577,7 @@ fun MainScreen(fromTileType: String? = null) {
         zx.azenith.ui.component.LocalActiveDialogCount provides activeDialogCount
     ) {
         RootDialogsProvider {
-            val isAnyDialogOpen = zx.azenith.ui.component.LocalActiveDialogCount.current.value > 0 || installingDialog.isShown || updateDialog.isShown || rebootDialog.isShown
+            val isAnyDialogOpen = zx.azenith.ui.component.LocalActiveDialogCount.current.value > 0 || updateDialog.isShown || rebootDialog.isShown
 
             // Gamepad shortcuts: main pager context. L1/R1 and the global Circle
             // fallback are published here once; the pages publish their own
@@ -804,11 +787,6 @@ fun MainScreen(fromTileType: String? = null) {
                     composable("bypasschg") {
                         zx.azenith.ui.component.ScreenWrapper(navController = navController, animatedVisibilityScope = this) {
                             BypassChargeScreen(navController)
-                        }
-                    }
-                    composable("bypasschg_check") {
-                        zx.azenith.ui.component.ScreenWrapper(navController = navController, animatedVisibilityScope = this) {
-                            BypassChargeCheckScreen(navController)
                         }
                     }
                     composable("preferenced") {
@@ -1175,7 +1153,6 @@ fun MainScreen(fromTileType: String? = null) {
             }
             ConfirmDialogHost(handle = updateDialog)
             ConfirmDialogHost(handle = rebootDialog)
-            InstallingDialogHost(handle = installingDialog)
             
             zx.azenith.ui.component.ExitPopup(
                 visible = showExitConfirm,

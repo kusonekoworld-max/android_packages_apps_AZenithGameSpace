@@ -561,7 +561,7 @@ object SearchIndex {
             summaryRes = R.string.CompatibilityCheck_desc,
             icon = Icons.AutoMirrored.Rounded.FactCheck,
             group = SearchGroup.Bypass,
-            target = SearchTarget.Route("bypasschg_check")
+            target = SearchTarget.Route("bypasschg")
         ),
 
         // --- FPS GO -------------------------------------------------------

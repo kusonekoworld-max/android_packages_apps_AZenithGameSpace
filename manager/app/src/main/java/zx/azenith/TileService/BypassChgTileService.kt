@@ -27,8 +27,7 @@ class BypassChgTileService : TileService() {
 
     private val BYPASS_PROP = "persist.sys.azenithConfIntg.bypasschg"
     private val PATH_PROP = "persist.sys.azenithConfIntg.bypasspath"
-    private val BYPASSCHG_FILE = "/data/adb/.config/AZenith/bypasschgconfig/bypasschg"
-
+    
     override fun onStartListening() {
         super.onStartListening()
         updateTileState()
@@ -55,7 +54,6 @@ class BypassChgTileService : TileService() {
 
     private fun setBypassChg(value: String) {
         PropertyUtils.set(BYPASS_PROP, value)
-        RootUtils.writeRootFile(BYPASSCHG_FILE, "$value\n")
     }
 
     private fun updateTileState() {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:sharedUserId="android.uid.system"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sharedUserId="android.uid.system"
     xmlns:tools="http://schemas.android.com/tools">
     
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -14,7 +15,7 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.REBOOT" />
+    <uses-permission android:name="android.permission.REBOOT" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -48,28 +49,6 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        
-        <service
-            android:name=".TileService.BypassChgTileService"
-            android:icon="@drawable/bypasschgicon"
-            android:label="Bypass Charge"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
-                
-        <service
-            android:name=".TileService.ProfileTileService"
-            android:icon="@drawable/ic_profile_icon" android:label="@string/current_profile"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
-
         <service
             android:name=".ui.gamespace.ZXSidePanelService"
             android:foregroundServiceType="specialUse"
@@ -83,7 +62,7 @@
             android:name=".ui.gamespace.ZXFloatingAppRootService"
             android:exported="false"
             tools:ignore="Instantiatable" />
-        
+
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:screenOrientation="portrait"
@@ -93,13 +72,10 @@
             android:name=".MainActivity"
             android:launchMode="singleTask" 
             android:exported="true"
-            android:enabled="true">
+            android:enabled="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-            </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
         </activity>
 
@@ -108,7 +84,10 @@
         <activity
             android:name=".ui.gamespace.ZXGameSpaceActivity"
             android:exported="true"
+            android:icon="@mipmap/ic_launcher_gamespace"
+            android:label="@string/zx_gamespace_name"
             android:launchMode="singleTask"
+            android:taskAffinity="zx.azenith.gamespace"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:theme="@style/Theme.AZenith" />
@@ -134,10 +113,10 @@
 
         <activity-alias
             android:name=".ZXGameSpaceLauncher"
-            android:enabled="true"
-            android:exported="true"
+            android:enabled="false"
             android:icon="@mipmap/ic_launcher_gamespace"
             android:label="@string/zx_gamespace_name"
+            android:exported="true"
             android:targetActivity=".ui.gamespace.ZXGameSpaceActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

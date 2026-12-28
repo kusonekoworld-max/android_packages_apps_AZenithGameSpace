@@ -195,7 +195,7 @@ fun BypassChargeScreen(navController: NavController) {
         val finalValue = thresholdValue ?: currentVal
         PropertyUtils.set("persist.sys.azenithConfIntg.bypasschgthreshold", finalValue.toInt().toString())
         writeScope.launch(Dispatchers.IO) {
-            RootUtils.writeRootFile("/data/adb/.config/AZenith/bypasschgconfig/bypasschgthreshold", "${finalValue.toInt()}\n")
+            PropertyUtils.set("persist.sys.azenithConfIntg.bypasschgthreshold", finalValue.toInt().toString())
         }
     }
     val onToggleBypass: (Boolean) -> Unit = { isChecked ->
@@ -203,7 +203,7 @@ fun BypassChargeScreen(navController: NavController) {
         bypassChgState = isChecked
         PropertyUtils.set("persist.sys.azenithConfIntg.bypasschg", value)
         writeScope.launch(Dispatchers.IO) {
-            RootUtils.writeRootFile("/data/adb/.config/AZenith/bypasschgconfig/bypasschg", "$value\n")
+            PropertyUtils.set("persist.sys.azenithConfIntg.bypasschg", value.toString())
         }
     }
 
@@ -271,7 +271,7 @@ fun BypassChargeScreen(navController: NavController) {
                         onToggle = onToggleBypass,
                         onThresholdChange = onThresholdChange,
                         onThresholdFinished = onThresholdFinished,
-                        onOpenCheck = { navController.navigate("bypasschg_check") }
+                        onOpenCheck = { navController.popBackStack("main", inclusive = false) }
                     )
                 }
             }
@@ -306,7 +306,7 @@ fun BypassChargeScreen(navController: NavController) {
                     onToggle = onToggleBypass,
                     onThresholdChange = onThresholdChange,
                     onThresholdFinished = onThresholdFinished,
-                    onOpenCheck = { navController.navigate("bypasschg_check") }
+                    onOpenCheck = { navController.popBackStack("main", inclusive = false) }
                 )
             }
         }

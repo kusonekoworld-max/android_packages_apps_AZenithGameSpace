@@ -97,25 +97,17 @@ object AZenithControl {
     fun getParsedState(): DaemonState? {
         val raw = getStateRaw()
         if (raw.isBlank()) return null
-        val values = mutableMapOf<String, String>()
-        raw.lineSequence().forEach { line ->
-            val trimmed = line.trim()
-            if (trimmed.isEmpty() || trimmed.startsWith("#")) return@forEach
-            val eq = trimmed.indexOf('=')
-            if (eq > 0) {
-                val k = trimmed.substring(0, eq).trim()
-                val v = trimmed.substring(eq + 1).trim().removeSurrounding("\"")
-                values[k] = v
-            }
-        }
-        val active = values["active_app"]?.takeIf { it.isNotBlank() && it != "NULL" }
+        // The Rust core owns this parser; the JSON it returns is the single
+        // shape both the app and the daemon agree on.
+        val json = org.json.JSONObject(zx.azenith.core.CoreBridge.parseDaemonState(raw))
+        val active = json.optString("activeApp", "").takeIf { it.isNotBlank() && it != "null" }
         return DaemonState(
-            profile = values["profile"].orEmpty(),
+            profile = json.optString("profile", ""),
             activeApp = active,
-            screen = values["screen"].orEmpty(),
-            batterySaver = values["battery_saver"].orEmpty(),
-            charging = values["charging"].orEmpty(),
-            batteryLevel = values["battery_level"]?.toIntOrNull() ?: -1
+            screen = json.optString("screen", ""),
+            batterySaver = json.optString("batterySaver", ""),
+            charging = json.optString("charging", ""),
+            batteryLevel = json.optInt("batteryLevel", -1)
         )
     }
 

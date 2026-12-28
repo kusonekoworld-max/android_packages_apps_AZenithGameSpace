@@ -14,7 +14,6 @@ object RebootManager {
     private val _pendingReboot = MutableStateFlow(false)
     val pendingReboot: StateFlow<Boolean> = _pendingReboot.asStateFlow()
 
-    private const val FLAG_PATH = "/data/adb/modules/AZenith/reboot"
     private var moduleFlag = false
 
     fun captureBaselineOnce(key: String, value: Boolean) = synchronized(lock) {
@@ -33,40 +32,25 @@ object RebootManager {
 
     private fun markDirtyLocked(key: String) {
         dirtyKeys.add(key)
-        persistFlagLocked()
         recomputeLocked()
     }
 
     private fun clearDirtyLocked(key: String) {
         dirtyKeys.remove(key)
-        persistFlagLocked()
         recomputeLocked()
-    }
-
-    private fun persistFlagLocked() {
-        if (dirtyKeys.isNotEmpty()) {
-            RootUtils.touchRootFile(FLAG_PATH)
-        } else {
-            RootUtils.deleteRootFile(FLAG_PATH)
-        }
     }
 
     private fun recomputeLocked() {
         _pendingReboot.value = dirtyKeys.isNotEmpty() || moduleFlag
     }
 
-    suspend fun refreshModuleFlag() = withContext(Dispatchers.IO) {
-        val result = RootUtils.rootFileExists(FLAG_PATH)
-        synchronized(lock) {
-            moduleFlag = result
-            recomputeLocked()
-        }
-    }
+    // The ROM-integrated daemon applies property changes live, so there is no
+    // module flag file to consult; the in-memory baseline is the only source.
+    suspend fun refreshModuleFlag() = withContext(Dispatchers.IO) { }
 
     fun resetAll() = synchronized(lock) {
         dirtyKeys.clear()
         baselineValues.clear()
-        RootUtils.deleteRootFile(FLAG_PATH)
         recomputeLocked()
     }
 }

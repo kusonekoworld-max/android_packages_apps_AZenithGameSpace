@@ -37,7 +37,7 @@ class ProfileTileService : TileService() {
 
     companion object {
         private const val AI_PROP = "persist.sys.azenithConfIntg.AIenabled"
-        private const val DAEMON_BIN = "/data/adb/modules/AZenith/system/bin/sys.azenith-service"
+        private const val DAEMON_BIN = "/vendor/bin/hw/vendor.azenith-service"
     }
 
     override fun onCreate() {

@@ -230,7 +230,7 @@ class ZXSidePanelService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
 
         private const val APPLIST_PATH = "/data/user/0/zx.azenith/files/azenithApplist.json"
         private const val APP_STATUS_PATH = "/data/adb/.config/AZenith/app_status"
-        private const val DAEMON_BIN = "/data/adb/modules/AZenith/system/bin/sys.azenith-service"
+        private const val DAEMON_BIN = "/vendor/bin/hw/vendor.azenith-service"
         private const val DAEMON_PROFILE_PATH = "/data/system/AZenithInt/API/current_profile"
         private const val APP_PROFILE_PATH = "/data/data/zx.azenith/API/current_profile"
         private const val DAEMON_GAMEINFO_PATH = "/data/system/AZenithInt/API/gameinfo"

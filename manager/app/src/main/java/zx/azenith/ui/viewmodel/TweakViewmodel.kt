@@ -220,10 +220,6 @@ class TweakViewModel : ViewModel() {
                         value.isNotEmpty()) {
                         
                         PropertyUtils.set(key, value)
-                        
-                        if (key == "persist.sys.azenithConfIntg.freqoffset") {
-                            RootUtils.writeRootFile("/data/adb/.config/AZenith/freqoffset", "$value\n")
-                        }
                     }
                 }
             }
@@ -472,7 +468,6 @@ class TweakViewModel : ViewModel() {
         val propValue = if (index == 0) "Disabled" else offsetLabels[index].replace("%", "")
         viewModelScope.launch(Dispatchers.IO) {
             PropertyUtils.set("persist.sys.azenithConfIntg.freqoffset", propValue)
-            RootUtils.writeRootFile("/data/adb/.config/AZenith/freqoffset", "$propValue\n")
         }
     }
 
