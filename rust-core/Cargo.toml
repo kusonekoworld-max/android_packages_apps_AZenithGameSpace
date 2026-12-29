@@ -1,0 +1,22 @@
+[package]
+name = "azenith-gamespace-core"
+version = "1.0.0"
+edition = "2021"
+description = "Rust core library for AZenithGameSpace: daemon client, game registry, profile logic, SELinux policy model"
+
+[lib]
+name = "azenith_gamespace_core"
+crate-type = ["rlib", "cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+jni = "0.21"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
